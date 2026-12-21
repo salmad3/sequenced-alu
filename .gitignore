@@ -1,0 +1,7 @@
+/build/
+*.cf
+*.vcd
+*.ghw
+.venv/
+.ruff_cache/
+__pycache__/
