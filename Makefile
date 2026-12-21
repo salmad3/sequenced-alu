@@ -16,8 +16,8 @@ CHECKS := --assert-level=error
 # The generated netlist can produce IEEE warnings before its first delta cycle.
 NET_CHECKS := $(CHECKS) --ieee-asserts=disable-at-0
 
-.PHONY: check test trace synth netlist clean
-check: test synth
+.PHONY: check test trace synth netlist legacy clean
+check: legacy test synth
 
 test: trace
 	cd build/rtl && $(ANALYZE) ../../sim/exhaustive_tb.vhd
@@ -42,6 +42,12 @@ synth: netlist
 	cmp results/trace.csv build/synth/trace.csv
 	cd build/synth && sh ../../scripts/expect.sh matrix $(RUN) interface_tb $(NET_CHECKS)
 	cd build/synth && sh ../../scripts/expect.sh sweep $(RUN) interface_tb -gsweep=true $(NET_CHECKS)
+
+legacy:
+	mkdir -p build/legacy
+	cd build/legacy && $(ANALYZE) $(PACKAGE) ../../legacy/*.vhd ../../sim/legacy_tb.vhd ../../sim/compatibility_tb.vhd
+	cd build/legacy && $(RUN) legacy_tb $(CHECKS)
+	cd build/legacy && $(RUN) compatibility_tb $(CHECKS)
 
 clean:
 	rm -rf build
