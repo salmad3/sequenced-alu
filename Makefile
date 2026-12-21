@@ -1,4 +1,6 @@
 GHDL ?= ghdl
+YOSYS ?= yosys
+NVC ?= nvc
 STD ?= 19
 ifneq ($(STD),08)
 ifneq ($(STD),19)
@@ -51,3 +53,22 @@ legacy:
 
 clean:
 	rm -rf build
+
+.PHONY: formal sensitivity
+formal:
+	GHDL="$(GHDL)" YOSYS="$(YOSYS)" STD="$(STD)" sh formal/check.sh --mutations
+
+sensitivity: formal
+	GHDL="$(GHDL)" STD="$(STD)" sh scripts/sensitivity.sh
+
+.PHONY: crosscheck verify
+crosscheck: netlist
+	NVC="$(NVC)" STD="$(STD)" sh scripts/crosscheck.sh
+
+verify: check crosscheck sensitivity figure
+
+.PHONY: figure
+figure:
+	mkdir -p build
+	python3 scripts/trace.py > build/trace.svg
+	cmp results/trace.svg build/trace.svg

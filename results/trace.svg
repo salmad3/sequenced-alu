@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="177" viewBox="0 0 420 177">
+<title>Registered outputs after rising edges from 15 to 55 ns</title>
+<style>
+text{font:15px ui-monospace,Menlo,Consolas,monospace;fill:#18212c;text-anchor:middle}
+.label{font:14px system-ui,sans-serif;fill:#525e6e;text-anchor:start}
+.time{fill:#525e6e;font-size:13px}
+.guide{stroke:#d1d9e0;stroke-width:1;stroke-dasharray:2 4}
+path{fill:none;stroke-width:2.5;stroke-linejoin:round}
+.borrow{stroke:#aa4400}.valid{stroke:#007567}
+@media(prefers-color-scheme:dark){
+text{fill:#f0f6fc}.label,.time{fill:#bac3ce}.guide{stroke:#404853}
+.borrow{stroke:#ffa267}.valid{stroke:#61d6c4}}
+</style>
+<text class="label" x="2" y="19">Edge (ns)</text>
+<text class="label" x="2" y="46">Action</text>
+<text class="label" x="2" y="72">Data</text>
+<text class="label" x="2" y="110">Borrow</text>
+<text class="label" x="2" y="150">Valid</text>
+<path class="guide" d="M85 9V164"/>
+<text class="time" x="117" y="19">15</text>
+<text x="117" y="46">add</text>
+<text x="117" y="72">03</text>
+<path class="guide" d="M150 9V164"/>
+<text class="time" x="182" y="19">25</text>
+<text x="182" y="46">sub</text>
+<text x="182" y="72">FF</text>
+<path class="guide" d="M215 9V164"/>
+<text class="time" x="247" y="19">35</text>
+<text x="247" y="46">add</text>
+<text x="247" y="72">03</text>
+<path class="guide" d="M280 9V164"/>
+<text class="time" x="312" y="19">45</text>
+<text x="312" y="46">sub</text>
+<text x="312" y="72">FF</text>
+<path class="guide" d="M345 9V164"/>
+<text class="time" x="377" y="19">55</text>
+<text x="377" y="46">hold</text>
+<text x="377" y="72">FF</text>
+<path class="borrow" d="M85 113 H150 V97 H215 V113 H280 V97 H345 V113 H410"/>
+<path class="valid" d="M85 137 H150 V137 H215 V137 H280 V137 H345 V153 H410"/>
+</svg>

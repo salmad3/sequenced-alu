@@ -1,0 +1,35 @@
+select -assert-count 1 sequenced_alu/w:position
+expose sequenced_alu/position
+read_verilog formal/transition.v
+hierarchy -check -top transition
+proc
+check -assert
+
+# SAT advances synchronous registers together. Reject a different clock model.
+select -assert-any sequenced_alu/t:$dff
+select -assert-none sequenced_alu/t:$dlatch* sequenced_alu/t:$adlatch sequenced_alu/t:$sr
+select -assert-none sequenced_alu/y:is_ff sequenced_alu/t:$dff %d
+select -assert-none sequenced_alu/t:$dff sequenced_alu/r:CLK_POLARITY=1'1 %d
+select -assert-none sequenced_alu/t:$dff sequenced_alu/i:clk %co1:+$dff[CLK] %d
+select -assert-none sequenced_alu/a:init
+
+flatten
+# Keep the ROM asynchronous. Absorbing its address register would add an
+# unconstrained initial read result independent of the observed phase.
+memory -nordff
+# The schedule ROM leaves seven binary addresses unused. Treat unspecified
+# bits as arbitrary on each step, including a reset from any such address.
+setundef -undriven -anyseq
+opt_clean
+check -assert
+
+# Time 1 supplies the pre-state and inputs. Time 2 checks the registered result.
+sat -verify -seq 2 -prove-skip 1 -set-at 1 reset 1 -prove correct 1 -show-ports -show expected
+sat -verify -seq 2 -prove-skip 1 -set-at 1 legal 1 -prove correct 1 -show-ports -show expected
+
+# A concrete non-vacuity witness. After reset the extended schedule hits
+# its bubble, advances past code 8 and wraps from the final phase to zero.
+sat -seq 11 -set reset 0 -set-at 1 reset 1 -set enable 1 -set auto_mode 1 \
+    -set extended 1 -set-at 5 issued 8 -set-at 5 valid 0 \
+    -set-at 11 issued 5 -set-at 11 position 0 \
+    -show reset,position,issued,valid
