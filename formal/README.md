@@ -38,9 +38,11 @@ result, borrow and valid flag.
 
 Reset establishes the phase invariant and the step preserves it. This
 covers arbitrary sequences after reset, including manual overrides,
-disabled edges, bank changes and wrapping. A separate witness in
-`build/formal/design.log` shows a full automatic cycle through the
-extended bank, including the invalid code 8 and the return to phase zero.
+disabled edges, bank changes and wrapping. The separate example in
+`build/formal/design.log` starts at unused phase 15 with valid high.
+Reset takes it to phase zero and clears valid. The example then runs a
+full automatic cycle through the extended bank, including reserved code 8
+and the return to phase zero. Only the example fixes the initial phase.
 
 ## Reading a failure
 

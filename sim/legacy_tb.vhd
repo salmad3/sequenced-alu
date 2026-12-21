@@ -118,20 +118,24 @@ begin
     report "FSM held at falling edges. ALU samples 0 1 8 2 7 3 6 4 5";
     report "Both schedules reach only XNOR with legacy decoding and all operations when remapped";
 
-    -- Holding reset high preserves a nonzero state. Its release itself is an event.
+    -- The controller holds its state while hold is high. Releasing hold
+    -- advances it even with clk low. Only reset_n clears the input registers.
     advance <= '1'; wait for 1 ns;
     clk <= '1'; wait for 1 ns;
     hold <= '1'; wait for 1 ns;
     clk <= '0'; wait for 1 ns;
-    assert state = x"1" severity failure;
+    assert state = x"1" and qa = x"A5" and qb = x"3C"
+      report "hold must preserve the state and operand values" severity failure;
     hold <= '0'; wait for 1 ns;
-    assert state = x"8" severity failure;
+    assert state = x"8" and clk = '0' and qa = x"A5" and qb = x"3C"
+      report "releasing hold must advance only the controller" severity failure;
     a <= x"F0"; wait for 1 ns;
     clk <= '1'; wait for 1 ns;
     assert qa = x"F0" and historical = x"66"
       report "ALU must sample the previous registered operands" severity failure;
     reset_n <= '0'; wait for 1 ns;
-    assert qa = x"00" and qb = x"00" and historical = x"66" severity failure;
+    assert state = x"2" and qa = x"00" and qb = x"00" and historical = x"66"
+      report "reset_n must clear only the input registers" severity failure;
 
     direct_clk <= '1'; wait for 1 ns;
     assert direct = x"FF" and direct_neg = '1' severity failure;
